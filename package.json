@@ -1,0 +1,12 @@
+{
+  "name": "dark-realm-tactical-chess",
+  "version": "1.0.0",
+  "description": "幽暗秘境 · D&D 双面战棋（支持两桌联机）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

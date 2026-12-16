@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幽暗秘境 · 龙与地下城双面战棋</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-crest" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c8a96e" stroke-width="1.5">
+            <polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/>
+            <polygon points="12,5.5 18,16 6,16" stroke-opacity="0.7"/>
+            <circle cx="12" cy="12.5" r="1.4" fill="#c8a96e" fill-opacity="0.7"/>
+          </svg>
+        </span>
+        <span class="brand-title">幽暗秘境 · 双面战棋</span>
+        <span class="brand-sub">D&amp;D 秘术战技沙盘</span>
+      </div>
+      <div class="topbar-right">
+        <span id="net-status-pill" class="net-pill">检测连接中...</span>
+        <button id="btn-open-tutorial" class="btn small warning" title="查看游戏机制与操作教学">✦ 新手引导</button>
+        <nav class="nav-tabs">
+          <button class="nav-btn active" data-screen="lobby">酒馆大厅</button>
+          <button class="nav-btn" data-screen="setup">整备构筑</button>
+          <button class="nav-btn" data-screen="battle" id="nav-battle-btn" disabled>战棋沙盘</button>
+          <button class="nav-btn" data-screen="editor">地城工坊</button>
+          <button class="nav-btn" data-screen="codex">法典图鉴</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- SCREEN 0: TAVERN HALL / MULTI-TABLE LOBBY -->
+    <main id="screen-lobby" class="screen active">
+      <section class="tavern-hero">
+        <div class="hero-ornament tl"></div>
+        <div class="hero-ornament tr"></div>
+        <div class="hero-ornament bl"></div>
+        <div class="hero-ornament br"></div>
+        <div class="hero-content">
+          <div class="hero-kicker">TACTICAL GRIMOIRE · 双向盲选战棋</div>
+          <h1>幽暗酒馆 · 战棋大厅</h1>
+          <p class="hero-desc">
+            每位冒险者携带 <strong>4 张明牌卷轴 + 1 张暗置底牌</strong>（每张皆含正反双面）。<br>
+            秘密规划先攻行动，同时翻牌结算，支持 <strong>两桌联机并行对弈</strong> 与单人试炼。
+          </p>
+          <div class="hero-identity">
+            <label for="player-nickname">冒险者名号</label>
+            <input type="text" id="player-nickname" value="无名旅者" maxlength="14">
+            <button id="btn-save-nickname" class="btn secondary">更新名号</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="lobby-grid">
+        <!-- Online Tables -->
+        <section class="panel lobby-tables-panel">
+          <div class="panel-head-row">
+            <h2>Ⅰ. 联机战桌（支持两桌同时运行）</h2>
+            <span class="hint" id="lobby-online-hint">需通过 node server.js 启动以开启联机</span>
+          </div>
+          <div id="tables-container" class="tables-grid"></div>
+        </section>
+
+        <!-- Offline / Local Quick Start -->
+        <section class="panel lobby-solo-panel">
+          <h2>Ⅱ. 离线试炼 / 本地热座</h2>
+          <p class="hint" style="line-height:1.65;margin-bottom:14px;">
+            无需联网，直接在当前浏览器开启单人 AI 试炼、三人混战或同屏双人隐私盲选。
+          </p>
+          <div class="solo-cards">
+            <button id="btn-start-tutorial-match" class="solo-mode-btn tutorial-launch-btn">
+              <div class="sm-title">✦ 新手教学演练（推荐首局）</div>
+              <div class="sm-sub">自动配好入门双面卷轴 · 边打边学连携、大跳与底牌替换</div>
+            </button>
+            <button class="solo-mode-btn" data-mode="pve">
+              <div class="sm-title">单人试炼 vs AI</div>
+              <div class="sm-sub">2人淘汰制 · 随时测试卡组与连携</div>
+            </button>
+            <button class="solo-mode-btn" data-mode="pvp2">
+              <div class="sm-title">本地双人盲选</div>
+              <div class="sm-sub">带隐私遮罩 · 适合同屏面对面博弈</div>
+            </button>
+            <button class="solo-mode-btn" data-mode="pve3">
+              <div class="sm-title">三人乱斗</div>
+              <div class="sm-sub">1 冒险者 vs 2 AI · 混战淘汰</div>
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 1: SETUP & LOADOUT -->
+    <main id="screen-setup" class="screen">
+      <div class="setup-grid">
+        <section class="panel">
+          <h2>I. 战役契约</h2>
+          <div id="online-seat-banner" class="online-seat-banner hidden"></div>
+          <div class="form-row" id="offline-mode-row">
+            <label>试炼模式</label>
+            <select id="setup-mode">
+              <option value="pve">单人试炼 vs AI（2人淘汰）</option>
+              <option value="pvp2">本地双人博弈（2人淘汰 · 隐藏选牌）</option>
+              <option value="pve3">三人混战（1冒险者 vs 2AI）</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>地城沙盘</label>
+            <select id="setup-map"></select>
+          </div>
+          <div id="setup-map-preview" class="mini-map-preview"></div>
+          <div class="rules-summary">
+            <h3>冒险者守则</h3>
+            <ul>
+              <li><strong>胜负判定</strong>：淘汰制，最后存活者胜；同时倒下则平局。</li>
+              <li><strong>基础面板</strong>：生命 7 ｜ 体力 5 ｜ 法力 5（每轮回1法力）｜ 行动点 1</li>
+              <li><strong>枯竭惩罚</strong>：体力或法力归 0 后进入枯竭，2 轮内无法回复该资源。</li>
+              <li><strong>基础机动</strong>：行走（0AP, 速0）、疾步（1AP, 速2）、大跳（1AP, 速0, 十字2/斜1且可越障）。</li>
+              <li><strong>碰撞判定</strong>：撞壁或撞人，每次受 1 点伤害。</li>
+              <li><strong>底牌替换</strong>：4 明牌 + 1 底牌（5张内限 1 张高级/EX），入战时可全局唯一一次翻面替换。</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel setup-loadout-panel">
+          <div class="guide-tip-bar" id="setup-guide-bar">
+            <span><strong>整备指引：</strong>点击下方任意卷轴填入槽位（4 明牌 + 1 暗置底牌，高级/EX 限 1 张）。点击已装备槽位可卸下。</span>
+            <button class="tip-close-btn" data-dismiss-tip="setup" title="收起提示">✕</button>
+          </div>
+          <div class="loadout-header">
+            <h2>II. 技能卷轴构筑（4 明牌 + 1 底牌）</h2>
+            <div class="player-tab-bar" id="setup-player-tabs"></div>
+          </div>
+          <div class="loadout-status" id="loadout-status"></div>
+
+          <div class="selected-slots">
+            <div class="slot-group">
+              <h3>明牌技能槽 (4)</h3>
+              <div class="slots-row" id="public-slots"></div>
+            </div>
+            <div class="slot-group">
+              <h3>暗置底牌槽 (1)</h3>
+              <div class="slots-row" id="hidden-slot"></div>
+            </div>
+          </div>
+
+          <div class="library-header">
+            <h3>秘术与战技典籍（点击装备，高级/EX 限带 1 张）</h3>
+            <span class="hint">每张卷轴含正 / 反双面</span>
+          </div>
+          <div class="category-tabs" id="skill-category-tabs"></div>
+          <div class="skill-library-grid" id="skill-library-grid"></div>
+
+          <div class="setup-actions">
+            <button id="btn-auto-fill" class="btn secondary">随机整备</button>
+            <button id="btn-start-match" class="btn primary">踏入沙盘 ▶</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: BATTLE ARENA -->
+    <main id="screen-battle" class="screen">
+      <div class="battle-layout">
+        <!-- Left Sidebar: Units & Phase -->
+        <aside class="battle-sidebar-left">
+          <div class="phase-banner" id="phase-banner">
+            <div class="turn-badge">第 <span id="ui-turn">1</span> 轮 · 先攻阶段</div>
+            <div class="phase-steps" id="ui-phase-steps">
+              <span data-phase="PREP">1.整备</span>
+              <span data-phase="TURN_START">2.轮始</span>
+              <span data-phase="COMBAT">3.交锋</span>
+              <span data-phase="TURN_END">4.轮末</span>
+            </div>
+          </div>
+
+          <div id="units-hud" class="units-hud"></div>
+
+          <div class="panel log-panel">
+            <h3>冒险日志</h3>
+            <div id="combat-log" class="combat-log"></div>
+          </div>
+        </aside>
+
+        <!-- Center: Grid Board -->
+        <section class="battle-center">
+          <div class="guide-tip-bar battle-tip" id="battle-guide-bar">
+            <span id="battle-guide-text"><strong>交锋指引：</strong>本轮指令对对手保密。选择基础机动或技能后点击棋盘高亮格，最后点右下角「锁定指令」同时掀牌结算！</span>
+            <button class="tip-close-btn" data-dismiss-tip="battle" title="收起提示">✕</button>
+          </div>
+          <div class="board-toolbar">
+            <div id="active-planner-label" class="planner-label">当前整备：冒险者 1</div>
+            <div id="targeting-hint" class="targeting-hint">选择机动或战技术式来规划本轮行动</div>
+          </div>
+          <div id="battle-board" class="battle-board"></div>
+          <div class="board-legend">
+            <span><i class="lg-swatch floor"></i> 石砖平地</span>
+            <span><i class="lg-swatch wall"></i> 岩石壁障（撞击-1血，大跳可越）</span>
+            <span><i class="lg-swatch hazard"></i> 炼狱灼痕（停留-1血）</span>
+            <span><i class="lg-swatch mud"></i> 泥泞浅滩</span>
+            <span><i class="lg-swatch spawn"></i> 传送法阵</span>
+          </div>
+        </section>
+
+        <!-- Right Sidebar: Command & Skills -->
+        <aside class="battle-sidebar-right">
+          <div class="panel">
+            <h3>基础机动（不占技能槽）</h3>
+            <div class="move-buttons" id="basic-move-buttons">
+              <button class="move-btn" data-move="walk">
+                <div class="mv-title">行走</div>
+                <div class="mv-meta">0 AP · 速 0 · 十字1格</div>
+              </button>
+              <button class="move-btn" data-move="dash">
+                <div class="mv-title">疾步</div>
+                <div class="mv-meta">1 AP · 速 2 · 十字1格</div>
+              </button>
+              <button class="move-btn" data-move="leap">
+                <div class="mv-title">大跳</div>
+                <div class="mv-meta">1 AP · 速 0 · 十字2/斜1 · 越障</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head-row">
+              <h3>携带卷轴（正 / 反双面）</h3>
+              <button id="btn-hidden-swap" class="btn small warning" title="进入交锋阶段时翻面并替换1个明牌槽（全局限1次）">✦ 预约底牌替换</button>
+            </div>
+            <div id="battle-skills-list" class="battle-skills-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head-row">
+              <h3>本轮秘密序列</h3>
+              <button id="btn-clear-queue" class="btn small secondary">清空</button>
+            </div>
+            <div id="action-queue" class="action-queue"></div>
+            <div class="queue-footer">
+              <button id="btn-confirm-plan" class="btn primary full-width">锁定指令（结束整备）</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- SCREEN 3: MAP EDITOR -->
+    <main id="screen-editor" class="screen">
+      <div class="editor-layout">
+        <aside class="panel editor-tools">
+          <h2>地城工坊</h2>
+          <div class="form-row">
+            <label>沙盘名称</label>
+            <input type="text" id="editor-name" value="幽暗竞技场">
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label>宽度 (5-12)</label>
+              <input type="number" id="editor-width" min="5" max="12" value="7">
+            </div>
+            <div>
+              <label>高度 (5-12)</label>
+              <input type="number" id="editor-height" min="5" max="12" value="7">
+            </div>
+          </div>
+          <button id="btn-editor-resize" class="btn secondary full-width">重置尺寸</button>
+
+          <h3>地形刻画</h3>
+          <div class="brush-list" id="editor-brushes">
+            <button class="brush-btn active" data-tile="floor">石砖平地 (floor)</button>
+            <button class="brush-btn" data-tile="wall">岩石壁障 (wall)</button>
+            <button class="brush-btn" data-tile="hazard">炼狱灼痕 (hazard)</button>
+            <button class="brush-btn" data-tile="mud">泥泞浅滩 (mud)</button>
+            <button class="brush-btn" data-tile="spawn1">法阵 P1</button>
+            <button class="brush-btn" data-tile="spawn2">法阵 P2</button>
+            <button class="brush-btn" data-tile="spawn3">法阵 P3</button>
+            <button class="brush-btn" data-tile="spawn4">法阵 P4</button>
+          </div>
+
+          <div class="editor-actions">
+            <button id="btn-editor-save" class="btn primary full-width">保存至地城库</button>
+            <button id="btn-editor-export" class="btn secondary full-width">导出 JSON</button>
+            <button id="btn-editor-import" class="btn secondary full-width">导入 JSON</button>
+          </div>
+          <textarea id="editor-json" rows="6" placeholder="导入或导出的地城 JSON..."></textarea>
+        </aside>
+
+        <section class="panel editor-canvas-wrap">
+          <div id="editor-board" class="battle-board"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- SCREEN 4: SKILL MODEL CODEX -->
+    <main id="screen-codex" class="screen">
+      <div class="panel codex-panel">
+        <h2>秘术法典 · 技能数据模型</h2>
+        <p>所有双面技能卡定义在 <code>js/data/skills.js</code> 中，包含正/反面独立消耗、先攻速度、位移、召唤物、连携标签与被动效果。</p>
+        <pre id="codex-schema" class="code-block"></pre>
+      </div>
+    </main>
+  </div>
+
+  <!-- Privacy / Hotseat / Swap Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 id="modal-title">密令提示</h2>
+      <p id="modal-body"></p>
+      <div id="modal-extra"></div>
+      <div class="modal-actions" id="modal-actions">
+        <button id="modal-confirm" class="btn primary">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tutorial Walkthrough Modal -->
+  <div id="tutorial-overlay" class="modal-overlay hidden">
+    <div class="modal-card tutorial-modal">
+      <div class="tutorial-header">
+        <span class="tutorial-badge" id="tut-step-badge">第 1 / 5 步</span>
+        <button id="tut-close" class="tip-close-btn" title="关闭引导">✕</button>
+      </div>
+      <h2 id="tut-title">欢迎来到幽暗秘境</h2>
+      <div id="tut-body" class="tutorial-body"></div>
+      <div class="tutorial-dots" id="tut-dots"></div>
+      <div class="tutorial-footer">
+        <button id="tut-prev" class="btn secondary">上一步</button>
+        <div style="display:flex;gap:8px;">
+          <button id="tut-practice" class="btn warning">一键开启教学局</button>
+          <button id="tut-next" class="btn primary">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in order so file:// works without CORS -->
+  <script src="js/data/skills.js"></script>
+  <script src="js/data/maps.js"></script>
+  <script src="js/engine/models.js"></script>
+  <script src="js/engine/combat.js"></script>
+  <script src="js/engine/ai.js"></script>
+  <script src="js/net/client.js"></script>
+  <script src="js/ui/renderer.js"></script>
+  <script src="js/ui/tutorial.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
